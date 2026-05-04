@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vins de France — BTS SIO 2021 — Mode révision interactif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #faf3e9;
+  --paper-2: #f0e6d2;
+  --ink: #1f1a2e;
+  --ink-soft: #3d3450;
+  --ink-mute: #7a6e85;
+  --rule: #d8c9b3;
+  --accent: #722f37;
+  --accent-soft: #a04652;
+  --gold: #b08a3e;
+  --hint: #f7e9c5;
+  --hint-border: #d9b977;
+  --success: #5c8b6e;
+  --success-soft: #e3efe5;
+  --warn: #c97a3a;
+  --warn-soft: #f7e6d4;
+  --error: #a83a3a;
+  --error-soft: #f4dada;
+  --code-bg: #1f1a2e;
+  --code-fg: #ebe5f0;
+  --shadow: 0 1px 2px rgba(31,26,46,.04), 0 4px 16px rgba(31,26,46,.07);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+
+body {
+  font-family: 'Geist', -apple-system, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.65;
+  font-size: 16px;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(176,138,62,.06) 0, transparent 50%),
+    radial-gradient(circle at 88% 80%, rgba(114,47,55,.06) 0, transparent 50%);
+  min-height: 100vh;
+}
+
+/* ========== HEADER ========== */
+header {
+  background: rgba(250,243,233,.92);
+  border-bottom: 1px solid var(--rule);
+  padding: 1.2rem 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(10px);
+}
+
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: .8rem;
+}
+
+.brand-mark {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 1.6rem;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  font-style: italic;
+}
+
+.brand-mark::first-letter {
+  color: var(--accent);
+  font-style: normal;
+  font-weight: 700;
+}
+
+.brand-sub {
+  font-size: .8rem;
+  color: var(--ink-mute);
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  font-weight: 500;
+}
+
+.score-panel {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  font-size: .9rem;
+}
+
+.score-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.2;
+}
+
+.score-label {
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--ink-mute);
+}
+
+.score-value {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 1.4rem;
+  color: var(--ink);
+}
+
+.score-value .total {
+  color: var(--ink-mute);
+  font-weight: 400;
+  font-size: .9em;
+}
+
+.btn-reset {
+  background: transparent;
+  border: 1px solid var(--rule);
+  color: var(--ink-soft);
+  padding: .5rem 1rem;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+  transition: all .2s;
+}
+
+.btn-reset:hover {
+  background: var(--paper-2);
+  border-color: var(--ink-soft);
+}
+
+/* ========== LAYOUT ========== */
+.layout {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 3rem;
+  padding: 2rem;
+}
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 1.5rem; padding: 1rem; }
+}
+
+aside.toc {
+  position: sticky;
+  top: 100px;
+  align-self: start;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding-right: .5rem;
+}
+
+@media (max-width: 900px) {
+  aside.toc { position: static; max-height: none; }
+}
+
+.toc h3 {
+  font-family: 'Fraunces', serif;
+  font-size: .9rem;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--ink-mute);
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+.toc-dossier {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.toc-dossier:last-child { border-bottom: none; }
+
+.toc-dossier-title {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 1.05rem;
+  margin-bottom: .5rem;
+  color: var(--ink);
+}
+
+.toc-dossier-title .points {
+  font-size: .75rem;
+  color: var(--accent);
+  font-weight: 500;
+  margin-left: .4rem;
+  font-family: 'Geist', sans-serif;
+}
+
+.toc ul { list-style: none; font-size: .85rem; }
+.toc li { margin: .15rem 0; }
+
+.toc a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .25rem 0;
+  transition: color .15s;
+}
+
+.toc a:hover { color: var(--accent); }
+
+.toc-status {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rule);
+  flex-shrink: 0;
+}
+
+.toc-status.done-excellent { background: var(--success); }
+.toc-status.done-partial { background: var(--warn); }
+.toc-status.done-fail { background: var(--error); }
+
+.toc-mission-label {
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--ink-mute);
+  margin-top: .8rem;
+  margin-bottom: .3rem;
+}
+
+/* ========== INTRO ========== */
+.intro {
+  background: var(--paper-2);
+  border-left: 3px solid var(--accent);
+  padding: 1.5rem 2rem;
+  margin-bottom: 3rem;
+  border-radius: 0 4px 4px 0;
+}
+
+.intro h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 2.2rem;
+  letter-spacing: -.02em;
+  margin-bottom: .8rem;
+  line-height: 1.1;
+}
+
+.intro h1 em {
+  color: var(--accent);
+  font-style: italic;
+}
+
+.intro p {
+  color: var(--ink-soft);
+  max-width: 65ch;
+  margin-bottom: .6rem;
+}
+
+.intro .meta {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+  font-size: .85rem;
+  color: var(--ink-mute);
+}
+
+.intro .meta span strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* ========== DOSSIER & MISSION ========== */
+.dossier {
+  margin-bottom: 4rem;
+}
+
+.dossier-header {
+  border-top: 2px solid var(--ink);
+  padding-top: 1rem;
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.dossier-header h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 1.8rem;
+  letter-spacing: -.01em;
+  line-height: 1.2;
+}
+
+.dossier-header h2 .num {
+  color: var(--accent);
+  font-style: italic;
+  margin-right: .5rem;
+}
+
+.dossier-points {
+  font-family: 'Fraunces', serif;
+  font-size: 1.1rem;
+  color: var(--gold);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.mission-context {
+  background: var(--paper-2);
+  border-left: 2px solid var(--rule);
+  padding: 1rem 1.5rem;
+  margin-bottom: 1.5rem;
+  font-size: .92rem;
+  color: var(--ink-soft);
+  border-radius: 0 4px 4px 0;
+}
+
+.mission-context p { margin-bottom: .6rem; }
+.mission-context p:last-child { margin-bottom: 0; }
+.mission-context ul { margin: .5rem 0 .5rem 1.5rem; }
+.mission-context code {
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(114,47,55,.08);
+  padding: .1rem .4rem;
+  border-radius: 3px;
+  font-size: .9em;
+  color: var(--accent);
+}
+
+/* ========== QUESTION ========== */
+.question {
+  background: white;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 1.6rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 100px;
+}
+
+.question-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: .8rem;
+  flex-wrap: wrap;
+}
+
+.question-id {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--accent);
+  letter-spacing: -.01em;
+}
+
+.question-prompt {
+  font-size: 1.02rem;
+  color: var(--ink);
+  margin-bottom: 1.2rem;
+  line-height: 1.6;
+}
+
+.question-prompt strong { font-weight: 600; }
+.question-prompt ul, .question-prompt ol { margin: .5rem 0 .5rem 1.5rem; }
+.question-prompt code {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--paper-2);
+  padding: .1rem .4rem;
+  border-radius: 3px;
+  font-size: .9em;
+  color: var(--accent);
+}
+
+.question-prompt pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  padding: 1rem;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .85rem;
+  overflow-x: auto;
+  margin: .8rem 0;
+  line-height: 1.5;
+}
+
+.question-prompt pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+/* Hint */
+.hint-row {
+  display: flex;
+  gap: .6rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn-hint {
+  background: transparent;
+  border: 1px solid var(--hint-border);
+  color: var(--gold);
+  padding: .4rem .9rem;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  transition: all .2s;
+}
+
+.btn-hint:hover {
+  background: var(--hint);
+  color: var(--ink);
+}
+
+.btn-hint::before { content: '◆'; font-size: .7em; }
+
+.hint-content {
+  background: var(--hint);
+  border-left: 3px solid var(--hint-border);
+  padding: .9rem 1.2rem;
+  margin-bottom: 1.2rem;
+  border-radius: 0 4px 4px 0;
+  font-size: .92rem;
+  color: var(--ink);
+  display: none;
+}
+
+.hint-content.show { display: block; animation: fadeIn .3s; }
+
+.hint-content::before {
+  content: 'Astuce';
+  display: block;
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: .7rem;
+  letter-spacing: .14em;
+  color: var(--gold);
+  margin-bottom: .4rem;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Answer area */
+.answer-label {
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+  color: var(--ink-mute);
+  font-weight: 500;
+  margin-bottom: .5rem;
+  display: block;
+}
+
+.answer-input {
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: .8rem 1rem;
+  font-family: inherit;
+  font-size: .95rem;
+  background: var(--paper);
+  color: var(--ink);
+  resize: vertical;
+  transition: border-color .2s;
+}
+
+.answer-input:focus {
+  outline: none;
+  border-color: var(--ink);
+  background: white;
+}
+
+.answer-input.code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .88rem;
+  line-height: 1.6;
+  background: #fdf9ee;
+  white-space: pre;
+}
+
+textarea.answer-input { min-height: 120px; }
+.answer-input.short { min-height: 60px; }
+.answer-input.long { min-height: 180px; }
+.answer-input.code { min-height: 200px; }
+
+/* Buttons */
+.action-row {
+  display: flex;
+  gap: .8rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: .55rem 1.2rem;
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: .9rem;
+  cursor: pointer;
+  transition: all .2s;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.btn-primary:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--ink-soft);
+  border-color: var(--rule);
+}
+
+.btn-secondary:hover {
+  background: var(--paper-2);
+  color: var(--ink);
+}
+
+/* Feedback */
+.feedback {
+  margin-top: 1.2rem;
+  border-radius: 4px;
+  padding: 1.2rem 1.4rem;
+  display: none;
+  animation: fadeIn .3s;
+}
+
+.feedback.show { display: block; }
+
+.feedback.excellent {
+  background: var(--success-soft);
+  border-left: 3px solid var(--success);
+}
+
+.feedback.partial {
+  background: var(--warn-soft);
+  border-left: 3px solid var(--warn);
+}
+
+.feedback.fail {
+  background: var(--error-soft);
+  border-left: 3px solid var(--error);
+}
+
+.feedback.empty {
+  background: var(--paper-2);
+  border-left: 3px solid var(--ink-mute);
+}
+
+.feedback-header {
+  display: flex;
+  align-items: baseline;
+  gap: .8rem;
+  margin-bottom: .8rem;
+  flex-wrap: wrap;
+}
+
+.feedback-status {
+  font-family: 'Fraunces', serif;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.feedback.excellent .feedback-status { color: var(--success); }
+.feedback.partial .feedback-status { color: var(--warn); }
+.feedback.fail .feedback-status { color: var(--error); }
+.feedback.empty .feedback-status { color: var(--ink-mute); }
+
+.feedback-score {
+  font-size: .85rem;
+  color: var(--ink-mute);
+  margin-left: auto;
+}
+
+.feedback-section { margin-top: 1rem; }
+
+.feedback-section h4 {
+  font-family: 'Fraunces', serif;
+  font-weight: 500;
+  font-size: .85rem;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--ink-mute);
+  margin-bottom: .5rem;
+}
+
+.feedback-section p { margin-bottom: .6rem; color: var(--ink-soft); }
+
+.feedback-section pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  padding: 1rem;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: .85rem;
+  overflow-x: auto;
+  margin: .5rem 0;
+  line-height: 1.55;
+}
+
+.feedback-section code {
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(114,47,55,.1);
+  padding: .1rem .4rem;
+  border-radius: 3px;
+  font-size: .85em;
+  color: var(--accent);
+}
+
+.feedback-section pre code {
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  font-size: 1em;
+}
+
+.feedback-section ul {
+  margin-left: 1.4rem;
+  color: var(--ink-soft);
+}
+
+.feedback-section ul li { margin-bottom: .3rem; }
+
+.matched-keyword {
+  display: inline-block;
+  background: var(--success-soft);
+  color: var(--success);
+  padding: .15rem .5rem;
+  border-radius: 3px;
+  font-size: .8rem;
+  margin: .15rem .25rem .15rem 0;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.missed-keyword {
+  display: inline-block;
+  background: var(--error-soft);
+  color: var(--error);
+  padding: .15rem .5rem;
+  border-radius: 3px;
+  font-size: .8rem;
+  margin: .15rem .25rem .15rem 0;
+  font-family: 'JetBrains Mono', monospace;
+  text-decoration: line-through;
+  opacity: .7;
+}
+
+/* Footer */
+footer {
+  max-width: 1400px;
+  margin: 4rem auto 2rem;
+  padding: 2rem;
+  border-top: 1px solid var(--rule);
+  font-size: .85rem;
+  color: var(--ink-mute);
+  text-align: center;
+}
+
+footer strong { color: var(--ink-soft); }
+
+@media print {
+  aside.toc, header, .btn, .action-row, .hint-row { display: none !important; }
+  .feedback { display: block !important; page-break-inside: avoid; }
+  .question { box-shadow: none; border: 1px solid #ddd; page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark">Vins de France</span>
+      <span class="brand-sub">BTS SIO 2021 · U5 · Mode révision</span>
+    </div>
+    <div class="score-panel">
+      <div class="score-item">
+        <span class="score-label">Questions traitées</span>
+        <span class="score-value"><span id="answered">0</span><span class="total">/16</span></span>
+      </div>
+      <div class="score-item">
+        <span class="score-label">Score estimé</span>
+        <span class="score-value"><span id="score">0</span><span class="total">/100</span></span>
+      </div>
+      <button class="btn-reset" id="btn-reset">↻ Réinitialiser</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+
+<aside class="toc">
+  <h3>Sommaire</h3>
+  <div id="toc-content"></div>
+</aside>
+
+<main>
+
+  <div class="intro">
+    <h1>Cas <em>Vins de France</em></h1>
+    <p>Société commerciale spécialisée dans la vente à distance de vins, basée en Bourgogne. Site marchand <em>vinsdefrance.com</em>, équipe de sommeliers, environ 2 500 producteurs partenaires et 30 000 clients fidèles.</p>
+    <p><strong>Quatre missions indépendantes :</strong> base de données, programmation orientée objet, MVC/PHP, audit de sécurité.</p>
+    <div class="meta">
+      <span><strong>Durée :</strong> 4 heures</span>
+      <span><strong>Coefficient :</strong> 5</span>
+      <span><strong>Total :</strong> 100 points</span>
+      <span><strong>Session :</strong> 2021</span>
+    </div>
+  </div>
+
+  <div id="exam-content"></div>
+
+</main>
+</div>
+
+<footer>
+  <p><strong>Mode révision interactif</strong> — Tes réponses sont conservées localement dans ton navigateur. La correction automatique est indicative ; l'évaluation finale appartient au correcteur.</p>
+</footer>
+
+<script>
+// =====================================================================
+// DONNÉES DE L'EXAMEN — VDF 2021
+// =====================================================================
+const examData = {
+  dossiers: [
+    {
+      id: '1',
+      title: "Exploitation et amélioration de la base de données",
+      points: 30,
+      missions: [
+        {
+          id: 'M1',
+          title: "Mission 1 — Base de données du site Web",
+          context: `<p>Le producteur du <strong>vin n° 5429</strong> a constaté des erreurs sur le millésime 2020 :</p>
+            <ul>
+              <li>La fiche affiche <em>« 85 % Chardonnay, 15 % Merlot »</em></li>
+              <li>La composition réelle est <strong>90 % Cabernet-sauvignon (n° 108) + 10 % Merlot (n° 136)</strong></li>
+            </ul>
+            <p>Les nouvelles fonctionnalités à intégrer : nomenclature des vins (région/appellation), contact des producteurs, labels et récompenses, gestion du stock en temps réel, et programme privilège.</p>`,
+          questions: [
+            {
+              id: '1.1',
+              points: 4,
+              prompt: `<strong>Écrire les requêtes SQL</strong> qui corrigent les erreurs sur le millésime 2020 du vin n° 5429.`,
+              type: 'code',
+              hint: `Tu travailles sur la table <code>Composer(idVin, millesime, idCep, pourcentage)</code>.<br>
+                Approche la plus simple : ① supprimer les compositions actuelles erronées avec un <code>DELETE</code>, ② insérer les bonnes avec deux <code>INSERT</code>.<br>
+                <em>Variante :</em> on peut aussi faire un <code>UPDATE</code> du Merlot (qui passe de 15 à 10 %), un <code>DELETE</code> du Chardonnay et un <code>INSERT</code> du Cabernet-sauvignon.`,
+              keywords: [
+                ['delete from composer', 'delete  from  composer'],
+                ['insert into composer', 'insert  into  composer'],
+                ['5429'],
+                ['2020'],
+                ['108'],
+                ['136'],
+                ['90'],
+                ['10']
+              ],
+              answer: `<strong>Solution la plus directe</strong> : on efface tout puis on réinsère.
+              <pre><code>-- 1. Supprimer la composition erronée actuelle
+DELETE FROM Composer
+WHERE idVin = 5429 AND millesime = 2020;
+
+-- 2. Insérer la composition correcte
+INSERT INTO Composer (idVin, millesime, idCep, pourcentage)
+VALUES (5429, 2020, 108, 90);   -- Cabernet-sauvignon
+
+INSERT INTO Composer (idVin, millesime, idCep, pourcentage)
+VALUES (5429, 2020, 136, 10);   -- Merlot</code></pre>
+              <strong>Variante</strong> (UPDATE + DELETE + INSERT) — exploite le fait que le Merlot est déjà présent :
+              <pre><code>-- Le pourcentage de Merlot (n° 136) passe de 15 à 10 %
+UPDATE Composer SET pourcentage = 10
+WHERE idVin = 5429 AND millesime = 2020 AND idCep = 136;
+
+-- Suppression du Chardonnay erroné
+DELETE FROM Composer
+WHERE idVin = 5429 AND millesime = 2020
+  AND idCep = (SELECT id FROM Cepage WHERE nom = 'Chardonnay');
+
+-- Insertion du Cabernet-sauvignon (n° 108)
+INSERT INTO Composer (idVin, millesime, idCep, pourcentage)
+VALUES (5429, 2020, 108, 90);</code></pre>`,
+              criteria: 'Excellente : la composition finale est correcte (Cabernet 90 %, Merlot 10 %) et seules ces lignes existent. Partielle : oubli d\'une opération ou incohérence de pourcentages.'
+            },
+            {
+              id: '1.2',
+              points: 6,
+              prompt: `<strong>Écrire les requêtes SQL</strong> pour les deux besoins du responsable du pôle vin :
+              <ol type="a">
+                <li>Les <strong>noms de tous les cépages</strong> utilisés pour les vins de couleur « Blanc ».</li>
+                <li>Les noms des cépages les plus connus, c'est-à-dire ceux qui entrent dans la composition de <strong>plus de 200 vins différents</strong>.</li>
+              </ol>`,
+              type: 'code',
+              hint: `<strong>a)</strong> Jointures : <code>Cepage</code> ↔ <code>Composer</code> ↔ <code>Vin</code> ↔ <code>Couleur</code>. N'oublie pas <code>DISTINCT</code> (un cépage peut être utilisé dans plusieurs vins blancs).<br>
+                <strong>b)</strong> <code>GROUP BY</code> par cépage + <code>HAVING COUNT(DISTINCT idVin) > 200</code>. Le <code>DISTINCT</code> est <em>indispensable</em> car la table <code>Composer</code> est liée au couple <code>(idVin, millesime)</code> : sans lui tu compterais plusieurs fois le même vin.`,
+              keywords: [
+                ['select distinct', 'distinct'],
+                ['cepage', 'cépage'],
+                ['couleur'],
+                ['blanc'],
+                ['count', 'count('],
+                ['group by'],
+                ['having'],
+                ['200'],
+                ['idvin']
+              ],
+              answer: `<strong>a) Cépages des vins blancs :</strong>
+              <pre><code>SELECT DISTINCT Cepage.nom
+FROM Cepage
+    INNER JOIN Composer ON Cepage.id = Composer.idCep
+    INNER JOIN Vin      ON Composer.idVin = Vin.id
+    INNER JOIN Couleur  ON Vin.idCou = Couleur.id
+WHERE Couleur.nom = 'Blanc';</code></pre>
+              <strong>b) Cépages présents dans plus de 200 vins différents :</strong>
+              <pre><code>SELECT Cepage.nom
+FROM Cepage
+    INNER JOIN Composer ON Cepage.id = Composer.idCep
+GROUP BY Cepage.id, Cepage.nom
+HAVING COUNT(DISTINCT Composer.idVin) > 200;</code></pre>
+              <strong>⚠ Le <code>DISTINCT</code> dans le HAVING est indispensable</strong> : un vin peut avoir plusieurs millésimes, donc plusieurs lignes dans <code>Composer</code> pour le même <code>idVin</code>. Sans <code>DISTINCT</code>, on compterait des couples (vin, millésime) au lieu de vins distincts.`,
+              criteria: 'Excellente : a) DISTINCT + jointures correctes ; b) COUNT(DISTINCT idVin) avec HAVING. Partielle : a) sans DISTINCT ou b) sans le DISTINCT dans HAVING.'
+            },
+            {
+              id: '1.3',
+              points: 12,
+              prompt: `<strong>Proposer un schéma de structure</strong> de la base de données qui complète l'existant pour intégrer toutes les nouvelles fonctionnalités. Le formalisme est libre (schéma relationnel, diagramme de classes, schéma E-A — pas de Merise pure).
+              <br><br>
+              Décris les <strong>tables/classes</strong> ajoutées ou modifiées, leurs <strong>attributs</strong> et leurs <strong>relations</strong>.`,
+              type: 'text-long',
+              hint: `Sept blocs à intégrer :<br>
+                ① <strong>Producteur</strong> (nom, téléphone, courriel, adresse) → relation 1..* avec <code>Vin</code>.<br>
+                ② <strong>Région</strong> et <strong>Appellation</strong> → un vin appartient à une appellation, une appellation est classée dans une région.<br>
+                ③ <strong>Mention</strong> (« Le Chemin Blanc ») → attribut de <code>Vin</code> ; <strong>alcool</strong> → attribut de <code>VinMillesime</code> car varie par millésime.<br>
+                ④ <strong>Label</strong> (logo, libellé, explication) → relation *..* avec <code>VinMillesime</code> (l'attribution évolue par millésime).<br>
+                ⑤ <strong>Récompense</strong> : <code>Organisme</code> (code, libellé) avec association *..* vers <code>VinMillesime</code> portant l'année et l'évaluation.<br>
+                ⑥ <strong>ClientVIP</strong> : spécialisation de <code>Client</code> avec dateAdhesion et dateDernierRenouvellement.<br>
+                ⑦ <strong>Régions de prédilection</strong> : association 0..3 entre <code>ClientVIP</code> et <code>Region</code>.`,
+              keywords: [
+                ['producteur'],
+                ['region', 'région'],
+                ['appellation'],
+                ['mention'],
+                ['alcool'],
+                ['vinmillesime'],
+                ['label'],
+                ['organisme', 'recompens'],
+                ['clientvip', 'client vip'],
+                ['adhesion', 'adhésion'],
+                ['renouvellement']
+              ],
+              answer: `<strong>Schéma relationnel proposé</strong> (seuls les éléments modifiés ou ajoutés) :
+              <pre><code>-- Modifié :
+Vin (id, idCou#, mention, cheminPhoto, idApp#, idProducteur#)
+
+VinMillesime (idVin#, millesime, alcool, presentation)
+    Clé primaire : (idVin, millesime)
+
+-- Nouveaux : nomenclature géographique
+Region (id, nom)
+    Clé primaire : id
+
+Appellation (id, nom, idRegion#)
+    Clé primaire : id
+    Clé étrangère : idRegion → Region.id
+
+-- Nouveau : producteur
+Producteur (id, nom, telephone, courriel, rue, cp, ville)
+    Clé primaire : id
+
+-- Nouveaux : labels
+Label (id, nom, cheminLogo, explication)
+    Clé primaire : id
+
+Obtenir (idVin#, millesime#, idLabel#)
+    Clé primaire : (idVin, millesime, idLabel)
+
+-- Nouveaux : récompenses
+Organisme (id, nom)
+    Clé primaire : id
+
+Recompenser (idVin#, millesime#, idOrganisme#, annee, evaluation)
+    Clé primaire : (idVin, millesime, idOrganisme)
+
+-- Nouveaux : programme privilège
+ClientVIP (idCli#, dateAdhesion, dateDernierRenouvellement)
+    Clé primaire : idCli
+    Clé étrangère : idCli → Client.id
+
+Choisir (idClientVIP#, idRegion#)
+    Clé primaire : (idClientVIP, idRegion)
+    Contrainte : un ClientVIP choisit AU MAXIMUM 3 régions
+    (à gérer en règle métier ou via trigger)</code></pre>
+              <strong>Diagramme de classes équivalent (PlantUML simplifié) :</strong>
+              <pre><code>ClientVIP --|> Client                    -- Héritage
+Region "1" -- "0..*" Appellation : classe
+Appellation "1" -- "0..*" Vin : regroupe
+Producteur "1" -- "0..*" Vin : produit
+Vin "1" -- "0..*" VinMillesime
+VinMillesime "0..*" -- "0..*" Label : Obtenir
+VinMillesime "0..*" -- "0..*" Organisme : Recompenser(annee, evaluation)
+ClientVIP "0..*" -- "0..3" Region : Choisir</code></pre>
+              <strong>Choix de modélisation :</strong>
+              <ul>
+                <li><code>mention</code> est attribut de <code>Vin</code> (le « Chemin Blanc » identifie un vin, pas un millésime).</li>
+                <li><code>alcool</code> est attribut de <code>VinMillesime</code> (peut varier d'une année à l'autre).</li>
+                <li>Labels et récompenses sont rattachés à <code>VinMillesime</code> car l'attribution évolue par millésime.</li>
+                <li>Modélisation de <code>ClientVIP</code> par <strong>spécialisation</strong> (table dédiée référençant <code>Client</code>) — plus propre qu'ajouter trois colonnes nullables sur <code>Client</code>.</li>
+              </ul>
+              <em>Variante acceptée :</em> ajouter directement à <code>Client</code> trois champs (<code>vip</code> booléen, <code>dateAdhesion</code>, <code>dateDernierRenouvellement</code>) à NULL pour les non-VIP.`,
+              criteria: 'Excellente : tous les blocs (producteur, appellation/région, mention, alcool, labels, récompenses, ClientVIP, préférences) modélisés correctement avec bons rattachements. Bonne : 1-2 oublis mineurs. Partielle : les concepts principaux mais avec des erreurs de cardinalité ou de rattachement.'
+            },
+            {
+              id: '1.4',
+              points: 8,
+              prompt: `<strong>Proposer et décrire</strong> (sans la réaliser) une solution permettant de maintenir à jour automatiquement la quantité de bouteilles disponibles en stock d'un lot (<code>LotEnVente.nbBouteillesRestant</code>).`,
+              type: 'text-long',
+              hint: `Tu veux que la base de données s'occupe elle-même de la mise à jour, indépendamment du code applicatif. Pense à un mécanisme natif des SGBD qui réagit aux modifications de table…<br>
+                Quels sont les <strong>trois événements</strong> sur la table <code>Concerner</code> qui doivent déclencher une mise à jour ?`,
+              keywords: [
+                ['trigger', 'declencheur', 'déclencheur'],
+                ['concerner'],
+                ['insert'],
+                ['update', 'modification', 'modifie'],
+                ['delete', 'suppression', 'supprime'],
+                ['nbbouteillesrestant', 'stock'],
+                ['lotenvente']
+              ],
+              answer: `On met en place un <strong>déclencheur (<em>trigger</em>)</strong> sur la table <code>Concerner</code>, qui s'exécute automatiquement à chaque modification de cette table — indépendamment du code applicatif.
+              <br><br>
+              Trois événements sur <code>Concerner</code> doivent déclencher une mise à jour de <code>LotEnVente.nbBouteillesRestant</code> :
+              <table style="width:100%;border-collapse:collapse;margin:.8rem 0;font-size:.9rem;">
+                <tr style="border-bottom:1px solid var(--rule);">
+                  <th style="text-align:left;padding:.4rem;">Événement</th>
+                  <th style="text-align:left;padding:.4rem;">Action sur le stock</th>
+                </tr>
+                <tr><td style="padding:.4rem;"><code>AFTER INSERT</code></td><td style="padding:.4rem;">Décrémenter de la <code>quantite</code> insérée</td></tr>
+                <tr><td style="padding:.4rem;"><code>AFTER DELETE</code></td><td style="padding:.4rem;">Incrémenter de la <code>quantite</code> supprimée (annulation)</td></tr>
+                <tr><td style="padding:.4rem;"><code>AFTER UPDATE</code></td><td style="padding:.4rem;">Ajuster de <code>(OLD.quantite − NEW.quantite)</code></td></tr>
+              </table>
+              <strong>Pseudo-code du déclencheur INSERT :</strong>
+              <pre><code>CREATE TRIGGER apres_ajout_ligne_commande
+AFTER INSERT ON Concerner
+FOR EACH ROW
+    UPDATE LotEnVente
+    SET nbBouteillesRestant = nbBouteillesRestant - NEW.quantite
+    WHERE id = NEW.idLot;</code></pre>
+              <strong>Avantages :</strong> cohérence garantie au niveau base, indépendance vis-à-vis du code applicatif, mise à jour atomique dans la même transaction.
+              <br><br>
+              <em>Note :</em> on pourrait aussi rendre <code>nbBouteillesRestant</code> <strong>calculable</strong> via une vue ou une requête (<code>nbBouteillesInitial − SUM(quantite)</code>), supprimant le besoin de maintenance — solution plus pure mais plus coûteuse en lecture.`,
+              criteria: 'Excellente : trigger + 3 événements (INSERT/UPDATE/DELETE) + table Concerner identifiée. Bonne : trigger + 2 événements. Partielle : mention du trigger sans détail.'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: '2',
+      title: "Gestion des évènements privilège",
+      points: 30,
+      missions: [
+        {
+          id: 'M2',
+          title: "Mission 2 — Application C# orientée objet",
+          context: `<p>VDF organise des évènements pour ses clients VIP (cours d'œnologie, dîners étoilés…). Une nouvelle application C# remplace l'ancienne gestion par tableur.</p>
+            <p><strong>Classes principales :</strong> <code>Catalogue</code> (liste d'<code>Evenement</code>), <code>Evenement</code> (avec un dictionnaire <code>lesInscriptions: Dictionary&lt;ClientVIP, int&gt;</code>), <code>Client</code> et sa spécialisation <code>ClientVIP</code>.</p>
+            <p>Un évènement est <strong>rentable</strong> si le nombre de participants atteint le minimum d'inscriptions requis.</p>`,
+          questions: [
+            {
+              id: '2.1',
+              points: 4,
+              prompt: `<strong>Écrire le constructeur de la classe <code>ClientVIP</code></strong>, qui hérite de <code>Client</code>.
+              <br><br>
+              <code>Client</code> attend : <code>(unId, unNom, unPrenom, uneAdresse, unCourriel)</code>.<br>
+              <code>ClientVIP</code> ajoute deux attributs : <code>dateAdhesion</code> et <code>dateDernierRenouvellement</code>.`,
+              type: 'code',
+              hint: `En C#, on appelle le constructeur de la classe parente avec la syntaxe <code>: base(...)</code> juste après la signature.<br>
+                Cela évite de dupliquer le code d'affectation des attributs hérités.`,
+              keywords: [
+                ['public clientvip'],
+                ['unid', 'unId'],
+                ['unnom', 'unNom'],
+                ['base', ': base'],
+                ['dateadhesion'],
+                ['datedernierrenouvellement'],
+                ['this', '=']
+              ],
+              answer: `<pre><code>public ClientVIP(string unId, string unNom, string unPrenom,
+                 string uneAdresse, string unCourriel,
+                 DateTime uneDateAdhesion,
+                 DateTime uneDateDernierRenouvellement)
+    : base(unId, unNom, unPrenom, uneAdresse, unCourriel)
+{
+    this.dateAdhesion = uneDateAdhesion;
+    this.dateDernierRenouvellement = uneDateDernierRenouvellement;
+}</code></pre>
+              L'appel <code>: base(...)</code> délègue au constructeur de <code>Client</code> l'initialisation des cinq attributs hérités. Seuls les deux attributs propres à <code>ClientVIP</code> sont initialisés explicitement dans le corps.`,
+              criteria: 'Excellente : appel à base() + 2 affectations correctes. Bonne : appel à base() approximatif mais cohérent. Partielle : pas d\'appel à base() (duplication acceptée mais moins propre).'
+            },
+            {
+              id: '2.2',
+              points: 4,
+              prompt: `<strong>Écrire la méthode <code>NombreTotalParticipants</code></strong> de la classe <code>Evenement</code>, qui calcule le nombre total de personnes inscrites à l'évènement.
+              <br><br>
+              Rappel : <code>lesInscriptions</code> est un <code>Dictionary&lt;ClientVIP, int&gt;</code> où la <strong>valeur</strong> est le nombre de participants pour ce client (lui inclus).`,
+              type: 'code',
+              hint: `Tu veux additionner toutes les <em>valeurs</em> du dictionnaire (pas les clés). Une boucle <code>foreach</code> qui accumule les <code>.Value</code>, ou plus concis : <code>lesInscriptions.Values.Sum()</code>.`,
+              keywords: [
+                ['public int nombretotalparticipants', 'nombretotalparticipants'],
+                ['foreach', 'sum', 'values.sum'],
+                ['value', 'values'],
+                ['return', 'total']
+              ],
+              answer: `<strong>Version classique :</strong>
+              <pre><code>public int NombreTotalParticipants()
+{
+    int total = 0;
+    foreach (var uneInscription in lesInscriptions)
+    {
+        total += uneInscription.Value;
+    }
+    return total;
+}</code></pre>
+              <strong>Version concise (LINQ) :</strong>
+              <pre><code>public int NombreTotalParticipants()
+{
+    return lesInscriptions.Values.Sum();
+}</code></pre>
+              On peut aussi parcourir directement <code>lesInscriptions.Values</code>. Toutes ces variantes sont acceptées.`,
+              criteria: 'Excellente : somme correcte des valeurs du dictionnaire. Partielle : itération sur les clés au lieu des valeurs ou erreur d\'accumulation.'
+            },
+            {
+              id: '2.3',
+              points: 6,
+              prompt: `<strong>Écrire la méthode <code>InscrireUnClientVIP</code></strong> de la classe <code>Evenement</code>.
+              <br><br>
+              Spécifications :
+              <ul>
+                <li>Inscrit le client si possible et retourne <code>true</code>.</li>
+                <li>Retourne <code>false</code> si le client est <em>déjà inscrit</em> OU si le nombre de places disponibles est <em>insuffisant</em>.</li>
+                <li><code>unNbAInscrire</code> = nombre total de personnes (le client VIP inclus).</li>
+              </ul>`,
+              type: 'code',
+              hint: `Deux conditions à vérifier (ordre indifférent grâce au <code>&&</code>) :<br>
+                ① <code>!lesInscriptions.ContainsKey(unClientVIP)</code> → pas déjà inscrit<br>
+                ② <code>nbPlacesTotal - NombreTotalParticipants() >= unNbAInscrire</code> → assez de places<br>
+                Si les deux sont vraies → <code>lesInscriptions.Add(unClientVIP, unNbAInscrire)</code> et retour <code>true</code>.`,
+              keywords: [
+                ['containskey'],
+                ['nbplacestotal', 'places'],
+                ['nombretotalparticipants', 'participants'],
+                ['add'],
+                ['return true', 'return  true'],
+                ['return false', 'return  false']
+              ],
+              answer: `<pre><code>public boolean InscrireUnClientVIP(ClientVIP unClientVIP, int unNbAInscrire)
+{
+    boolean aRetourner = false;
+
+    // Inscription possible si le client n'est pas déjà inscrit
+    // ET si le nombre de places restantes est suffisant
+    if (!lesInscriptions.ContainsKey(unClientVIP)
+        && nbPlacesTotal - this.NombreTotalParticipants() >= unNbAInscrire)
+    {
+        lesInscriptions.Add(unClientVIP, unNbAInscrire);
+        aRetourner = true;
+    }
+
+    return aRetourner;
+}</code></pre>
+              <strong>Variante plus lisible :</strong>
+              <pre><code>public boolean InscrireUnClientVIP(ClientVIP unClientVIP, int unNbAInscrire)
+{
+    // 1. Test : déjà inscrit ?
+    if (lesInscriptions.ContainsKey(unClientVIP))
+        return false;
+
+    // 2. Test : assez de places ?
+    int placesDisponibles = nbPlacesTotal - this.NombreTotalParticipants();
+    if (unNbAInscrire > placesDisponibles)
+        return false;
+
+    // 3. Inscription
+    lesInscriptions.Add(unClientVIP, unNbAInscrire);
+    return true;
+}</code></pre>`,
+              criteria: 'Excellente : les 2 tests + Add + retour correct. Bonne : un test légèrement imprécis. Partielle : seulement un des deux tests.'
+            },
+            {
+              id: '2.4',
+              points: 6,
+              prompt: `<strong>Écrire la méthode <code>ObtenirEvenementsRentables</code></strong> de la classe <code>Catalogue</code>, qui retourne la liste des évènements rentables (nombre de participants ≥ minimum d'inscriptions).`,
+              type: 'code',
+              hint: `Boucle sur <code>lesEvenements</code>, et pour chacun : si <code>NombreTotalParticipants() >= GetNbInscriptionsMinimum()</code>, l'ajouter à la liste résultat.`,
+              keywords: [
+                ['list<evenement>', 'list <evenement>'],
+                ['foreach'],
+                ['nombretotalparticipants'],
+                ['getnbinscriptionsminimum', 'getnbinscriptions'],
+                ['add'],
+                ['return']
+              ],
+              answer: `<pre><code>public List<Evenement> ObtenirEvenementsRentables()
+{
+    List<Evenement> evenementsRentables = new List<Evenement>();
+
+    foreach (Evenement unEvenement in lesEvenements)
+    {
+        if (unEvenement.NombreTotalParticipants() >= unEvenement.GetNbInscriptionsMinimum())
+        {
+            evenementsRentables.Add(unEvenement);
+        }
+    }
+
+    return evenementsRentables;
+}</code></pre>
+              <strong>Variante LINQ :</strong>
+              <pre><code>return lesEvenements
+    .Where(e => e.NombreTotalParticipants() >= e.GetNbInscriptionsMinimum())
+    .ToList();</code></pre>
+              <em>Note :</em> les attributs étant privés, on accède à <code>nbInscriptionsMinimum</code> via l'accesseur public <code>GetNbInscriptionsMinimum()</code>.`,
+              criteria: 'Excellente : boucle + condition + ajout + retour. Bonne : utilise une double boucle au lieu de réutiliser NombreTotalParticipants() (accepté).'
+            },
+            {
+              id: '2.5',
+              points: 4,
+              prompt: `<strong>Compléter la procédure évènementielle</strong> <code>ConsulterEvenementsRentables_Load</code> qui doit charger le catalogue depuis la BDD, en extraire les évènements rentables et les afficher dans la grille de données.
+              <pre><code>Catalogue leCatalogue;
+List&lt;Evenement&gt; laListeEvenementsRentables;
+
+// ↓ TON CODE ICI ↓
+
+grdEvenementsRentables.DataSource = laListeEvenementsRentables;</code></pre>
+              <em>Rappel : <code>ChargerCatalogue()</code> est <strong>statique</strong> — préfixe-la par le nom de sa classe.</em>`,
+              type: 'code',
+              hint: `Deux lignes seulement :<br>
+                ① <code>leCatalogue = CatalogueDAO.ChargerCatalogue();</code> (méthode statique de <code>CatalogueDAO</code>)<br>
+                ② <code>laListeEvenementsRentables = leCatalogue.ObtenirEvenementsRentables();</code> (méthode de <code>Catalogue</code>)`,
+              keywords: [
+                ['cataloguedao.chargercatalogue', 'cataloguedao chargercatalogue'],
+                ['obtenirevenementsrentables'],
+                ['lecatalogue'],
+                ['lalisteevenementsrentables']
+              ],
+              answer: `<pre><code>// 1. Charger le catalogue depuis la base de données
+//    ChargerCatalogue() est statique : on la préfixe par le nom de la classe.
+leCatalogue = CatalogueDAO.ChargerCatalogue();
+
+// 2. Extraire la collection des évènements rentables
+laListeEvenementsRentables = leCatalogue.ObtenirEvenementsRentables();
+
+// 3. Lier la collection à la grille (déjà donné dans le sujet)
+grdEvenementsRentables.DataSource = laListeEvenementsRentables;</code></pre>`,
+              criteria: 'Excellente : appel statique correct + appel à ObtenirEvenementsRentables. Partielle : un appel correct sur deux.'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: '3',
+      title: "Gestion des coffrets œnologiques",
+      points: 20,
+      missions: [
+        {
+          id: 'M3',
+          title: "Mission 3 — Architecture MVC + ORM",
+          context: `<p>VDF lance les <strong>coffrets œnologiques</strong> : trois formules d'abonnement (Le Tire-bouchon, La Vie en Bio, Le Décanteur). Un module a été ajouté au site, basé sur un framework MVC avec ORM.</p>
+            <p><strong>Modèle :</strong> <code>FormuleModele</code>, <code>ClientModele</code>, <code>AbonnementModele</code> — chacun étend une classe <code>Model</code> abstraite avec une méthode statique <code>all()</code>.</p>
+            <p><strong>Relations dans <code>AbonnementModele</code> :</strong> <code>laFormule()</code> retourne le <code>FormuleModele</code> lié, <code>leClient()</code> retourne le <code>ClientModele</code> lié.</p>`,
+          questions: [
+            {
+              id: '3.1',
+              points: 4,
+              prompt: `<strong>Présenter les atouts et les contraintes</strong> d'une architecture Modèle-Vue-Contrôleur (MVC).`,
+              type: 'text-long',
+              hint: `Pense à : ① ce que MVC apporte au développement (séparation des couches, équipes…) et ② ce qu'elle coûte (apprentissage, surcouche…).`,
+              keywords: [
+                ['separation', 'séparation', 'decoupe', 'découpe'],
+                ['responsabilite', 'responsabilité', 'role', 'rôle', 'couche'],
+                ['maintenance', 'maintenir', 'evolution', 'évolution', 'reprise'],
+                ['reutil', 'réutil'],
+                ['equipe', 'équipe', 'parallel', 'parallèle', 'collabor'],
+                ['complex', 'apprentiss', 'courbe', 'difficile']
+              ],
+              answer: `<strong>Atouts :</strong>
+              <ul>
+                <li><strong>Séparation des responsabilités</strong> : Modèle (données + logique métier), Vue (affichage), Contrôleur (orchestration). Chaque couche a un rôle clair.</li>
+                <li><strong>Maintenance et évolution facilitées</strong> : modifier l'IHM ne touche pas la logique métier (et inversement).</li>
+                <li><strong>Réutilisabilité</strong> : un même modèle peut alimenter plusieurs vues (web, mobile, export…).</li>
+                <li><strong>Travail en équipe</strong> : développeurs back, front et designers peuvent travailler en parallèle.</li>
+                <li><strong>Testabilité</strong> : la couche Modèle est testable indépendamment de l'IHM.</li>
+                <li><strong>Productivité accrue</strong> grâce à l'uniformisation des développements.</li>
+              </ul>
+              <strong>Contraintes :</strong>
+              <ul>
+                <li><strong>Complexité initiale</strong> plus importante qu'un script monolithique ; courbe d'apprentissage du framework.</li>
+                <li><strong>Multiplicité des fichiers</strong> : pour une fonctionnalité simple, on multiplie modèle + vue + contrôleur.</li>
+                <li><strong>Surcoût de performance</strong> (généralement négligeable mais à surveiller sur applications très massives).</li>
+                <li><strong>Discipline requise</strong> : si on met de la logique métier dans la vue, les bénéfices disparaissent.</li>
+              </ul>`,
+              criteria: 'Excellente : 2-3 atouts pertinents + 1-2 contraintes. Partielle : seulement les atouts ou seulement les contraintes.'
+            },
+            {
+              id: '3.2',
+              points: 8,
+              prompt: `<strong>Modifier le code PHP de la vue</strong> <code>tousLesAbonnementsVue.php</code> pour afficher : (1) le titre et le prix de la formule de chaque abonnement, (2) le nombre total d'abonnements.
+              <br><br>
+              Code actuel :
+              <pre><code> 1. // La vue est appelée à partir de tousLesAbonnements
+ 2. // du contrôleur abonnementControleur.php
+ 3. &lt;h1&gt;Extrait de la liste des abonnements&lt;/h1&gt;
+ 4. &lt;?php
+ 5. foreach($listeAbonnements as $uneligne)
+ 6. {
+ 7.   $periode = "Du ". $uneligne-&gt;dateDebut . " au " . $uneligne-&gt;dateFin;
+ 8.   $infosClient = $uneligne-&gt;leClient()-&gt;nom . ", " . $uneligne-&gt;leClient()-&gt;adresse;
+ 9.   echo "&lt;br /&gt;" . $periode . " : &lt;strong&gt;Client&lt;/strong&gt; " . $infosClient ."&lt;br /&gt;";
+10.   echo " =&gt; &lt;strong&gt;Formule&lt;/strong&gt;";
+11. }
+12. echo "&lt;br /&gt;Nombre de clients abonnés : " . $nbClients;
+13. echo "&lt;br /&gt;Nombre d'abonnements moyen par abonné : ".$nbAbonnements/$nbClients;
+14. ?&gt;</code></pre>
+              <em>Donne tes modifications avec les numéros de ligne concernés.</em>`,
+              type: 'code',
+              hint: `① <strong>Ligne 10</strong> : ajouter le titre et le prix de la formule via <code>$uneligne->laFormule()->titre</code> et <code>$uneligne->laFormule()->prix</code>.<br>
+                ② <strong>Entre la ligne 11 et la ligne 12</strong> : ajouter une ligne pour afficher <code>$nbAbonnements</code>.`,
+              keywords: [
+                ['laformule', 'laFormule'],
+                ['titre'],
+                ['prix'],
+                ['nbabonnements', 'nbAbonnements'],
+                ['echo']
+              ],
+              answer: `<strong>Modifications :</strong>
+              <ul>
+                <li><strong>Ligne 10</strong> — ajouter le titre et le prix de la formule</li>
+                <li><strong>Nouvelle ligne entre 11 et 12</strong> — afficher le nombre d'abonnements</li>
+              </ul>
+              <pre><code>// AVANT (ligne 10) :
+echo " => &lt;strong&gt;Formule&lt;/strong&gt;";
+
+// APRÈS (ligne 10) :
+echo " => &lt;strong&gt;Formule&lt;/strong&gt; "
+   . $uneligne->laFormule()->titre
+   . " (" . $uneligne->laFormule()->prix . " €)";
+
+// NOUVELLE LIGNE entre 11 et 12 :
+echo "&lt;br /&gt;Nombre d'abonnements : " . $nbAbonnements;</code></pre>
+              <strong>Code complet de la vue corrigée :</strong>
+              <pre><code>&lt;h1&gt;Extrait de la liste des abonnements&lt;/h1&gt;
+&lt;?php
+foreach($listeAbonnements as $uneligne)
+{
+    $periode = "Du ". $uneligne->dateDebut . " au " . $uneligne->dateFin;
+    $infosClient = $uneligne->leClient()->nom . ", " . $uneligne->leClient()->adresse;
+    $infosFormule = $uneligne->laFormule()->titre
+                  . " (" . $uneligne->laFormule()->prix . " €)";
+    echo "&lt;br /&gt;" . $periode . " : &lt;strong&gt;Client&lt;/strong&gt; " . $infosClient . "&lt;br /&gt;";
+    echo " => &lt;strong&gt;Formule&lt;/strong&gt; " . $infosFormule;
+}
+echo "&lt;br /&gt;Nombre d'abonnements : " . $nbAbonnements;
+echo "&lt;br /&gt;Nombre de clients abonnés : " . $nbClients;
+echo "&lt;br /&gt;Nombre d'abonnements moyen par abonné : " . $nbAbonnements/$nbClients;
+?&gt;</code></pre>
+              <em>Astuce :</em> <code>laFormule()</code> est une <em>méthode</em> (parenthèses obligatoires), pas une propriété — c'est un piège fréquent.`,
+              criteria: 'Excellente : ligne 10 modifiée + ligne $nbAbonnements ajoutée au bon endroit. Partielle : une seule des deux modifications correctes.'
+            },
+            {
+              id: '3.3',
+              points: 8,
+              prompt: `<strong>Modifier le code du contrôleur</strong> <code>abonnementControleur.php</code> pour transmettre à la vue les variables nécessaires à l'affichage de <code>$nbClients</code>.
+              <br><br>
+              Code actuel :
+              <pre><code> 1. // Référence aux classes modèles
+ 2. use App\\FormuleModele;
+ 3. use App\\ClientModele;
+ 4. use App\\AbonnementModele;
+ 5. class AbonnementControleur extends Controller
+ 6. {
+ 7.   public function tousLesAbonnements()
+ 8.   {
+ 9.     // ...
+10.     $listeAbonnements = AbonnementModele::all();
+11.     $nbAbonnements = $listeAbonnements-&gt;count();
+12.     $lavue = 'tousLesAbonnementsVue';
+13.     return view($lavue,['listeAbonnements'=&gt;$listeAbonnements,
+14.                          'nbAbonnements'=&gt;$nbAbonnements]);
+15.   }
+16. }</code></pre>`,
+              type: 'code',
+              hint: `① Récupère le nombre de clients via <code>ClientModele::all()->count()</code>.<br>
+                ② Ajoute <code>'nbClients' =&gt; $nbClients</code> dans le tableau passé à <code>view()</code>.`,
+              keywords: [
+                ['clientmodele', 'clientModele'],
+                ['all'],
+                ['count'],
+                ['nbclients'],
+                ['view'],
+                ['nbclients']
+              ],
+              answer: `<strong>Modifications :</strong>
+              <ul>
+                <li><strong>Nouvelle ligne après la ligne 11</strong> — calcul de <code>$nbClients</code></li>
+                <li><strong>Ligne 13-14</strong> — ajouter <code>'nbClients' =&gt; $nbClients</code> dans le tableau transmis à la vue</li>
+              </ul>
+              <pre><code>// Nouvelle ligne après la ligne 11 :
+$listeClients = ClientModele::all();
+$nbClients = $listeClients->count();
+
+// Ligne 13-14 modifiée :
+return view($lavue, [
+    'listeAbonnements' => $listeAbonnements,
+    'nbAbonnements'    => $nbAbonnements,
+    'nbClients'        => $nbClients
+]);</code></pre>
+              <strong>Code complet du contrôleur corrigé :</strong>
+              <pre><code>use App\\FormuleModele;
+use App\\ClientModele;
+use App\\AbonnementModele;
+
+class AbonnementControleur extends Controller
+{
+    public function tousLesAbonnements()
+    {
+        $listeAbonnements = AbonnementModele::all();
+        $nbAbonnements = $listeAbonnements->count();
+
+        $listeClients = ClientModele::all();    // ← ajouté
+        $nbClients = $listeClients->count();    // ← ajouté
+
+        $lavue = 'tousLesAbonnementsVue';
+        return view($lavue, [
+            'listeAbonnements' => $listeAbonnements,
+            'nbAbonnements'    => $nbAbonnements,
+            'nbClients'        => $nbClients    // ← ajouté
+        ]);
+    }
+}</code></pre>`,
+              criteria: 'Excellente : récupération de $nbClients + transmission à la vue. Partielle : un des deux éléments manquant.'
+            }
+          ]
+        }
+      ]
+    },
+    {
+      id: '4',
+      title: "Audit de sécurité du site Web",
+      points: 20,
+      missions: [
+        {
+          id: 'M4',
+          title: "Mission 4 — Sécurité du site marchand et de l'arrière-boutique",
+          context: `<p>Audit des systèmes d'authentification du site marchand <code>https://vinsdefrance.com</code> et de l'arrière-boutique <code>https://gestion.vinsdefrance.com</code>.</p>
+            <p>Code de la requête d'authentification (<code>connect.php</code>) :</p>
+            <pre style="background:#1f1a2e;color:#ebe5f0;padding:1rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.85rem;">$reqSQL = "select * from client
+            where courriel = '$_GET[adr]'
+            and motpasse = '$_GET[mdp]'";</pre>
+            <p>Un utilisateur saisit dans le champ <em>Adresse courriel</em> uniquement :</p>
+            <pre style="background:#1f1a2e;color:#ebe5f0;padding:1rem;border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:.85rem;">' or 1=1 --</pre>`,
+          questions: [
+            {
+              id: '4.1',
+              points: 4,
+              prompt: `<strong>Expliquer ce que la sécurisation du site avec le protocole HTTPS permet de garantir</strong> aux clients.`,
+              type: 'text-long',
+              hint: `HTTPS combine HTTP et TLS/SSL. Trois garanties complémentaires : qui parle ? (authentification du serveur), peut-on lire ? (confidentialité), peut-on modifier ? (intégrité).`,
+              keywords: [
+                ['authentification', 'authentifier', 'identite', 'identité', 'certificat'],
+                ['confidentialite', 'confidentialité', 'chiffr', 'crypt', 'illisible'],
+                ['integrite', 'intégrité', 'modifi', 'alter', 'corrompu', 'transit']
+              ],
+              answer: `HTTPS combine HTTP avec le protocole <strong>TLS</strong> (anciennement SSL) et garantit aux clients <strong>trois niveaux de protection</strong> :
+              <ul>
+                <li><strong>Authentification du serveur</strong> : grâce au certificat numérique délivré par une autorité de certification, le client est sûr de communiquer avec le vrai site <code>vinsdefrance.com</code> et non un site qui aurait usurpé son identité (protection contre l'<em>homme du milieu</em>).</li>
+                <li><strong>Confidentialité des données</strong> : tous les échanges entre le navigateur et le serveur sont <strong>chiffrés</strong>. Une personne qui intercepterait le trafic ne pourrait pas le lire (identifiants, mots de passe, données de paiement, données personnelles…).</li>
+                <li><strong>Intégrité des données</strong> : les données ne peuvent être ni modifiées ni corrompues durant leur transfert sans détection.</li>
+              </ul>
+              <em>Particulièrement important pour</em> : la création de compte, la connexion, la prise de commande et le paiement.
+              <br><br>
+              <strong>⚠ À noter :</strong> HTTPS n'authentifie <em>pas</em> le client (sauf cas particulier des certificats client). C'est le rôle du formulaire de connexion (couple courriel/mot de passe).`,
+              criteria: 'Excellente : les 3 garanties (authentification serveur + confidentialité + intégrité). Bonne : 2 garanties. Partielle : 1 seule.'
+            },
+            {
+              id: '4.2',
+              points: 4,
+              prompt: `<strong>Expliquer pourquoi l'utilisation de la méthode <code>GET</code></strong> dans le formulaire d'authentification n'est pas judicieuse, et <strong>proposer une correction</strong>.
+              <br><br>
+              Code actuel :
+              <pre><code>&lt;form method="GET" action="connect.php"&gt;
+    Adresse courriel &lt;input type="text" name="adr" /&gt;
+    Mot de passe &lt;input type="password" name="mdp" /&gt;
+    &lt;input type="submit" value="S'identifier" /&gt;
+&lt;/form&gt;</code></pre>`,
+              type: 'text-long',
+              hint: `Avec <code>GET</code>, les données sont passées dans l'URL (<code>connect.php?adr=...&mdp=...</code>). Quel problème cela pose-t-il pour un mot de passe ? Pense à : la barre d'adresse, l'historique du navigateur, les logs serveur, l'en-tête <code>Referer</code>…<br>
+                Solution : utiliser <code>POST</code>.`,
+              keywords: [
+                ['url'],
+                ['historique', 'cache', 'log', 'journ'],
+                ['post', 'method=post', 'method="post"'],
+                ['mot de passe', 'password', 'visible', 'clair']
+              ],
+              answer: `<strong>Pourquoi GET n'est pas judicieuse :</strong>
+              <ul>
+                <li>Avec <code>GET</code>, les données saisies (notamment le <strong>mot de passe</strong>) sont transmises <strong>dans l'URL</strong> : <code>connect.php?adr=...&mdp=...</code>.</li>
+                <li>Le mot de passe apparaît <strong>en clair dans la barre d'adresse</strong> du navigateur.</li>
+                <li>Il reste visible dans <strong>l'historique de navigation</strong>, dans les <strong>logs du serveur Web</strong> et des proxys, et peut être transmis dans l'en-tête <code>Referer</code> à un site tiers si l'utilisateur clique sur un lien.</li>
+                <li>L'URL peut aussi être mise en cache ou ajoutée par mégarde aux favoris.</li>
+              </ul>
+              <strong>Correction :</strong> remplacer <code>GET</code> par <code>POST</code>, qui place les données dans le <em>corps</em> de la requête HTTP (invisibles dans l'URL) :
+              <pre><code>&lt;form method="POST" action="connect.php"&gt;
+    Adresse courriel &lt;input type="text" name="adr" /&gt;
+    Mot de passe &lt;input type="password" name="mdp" /&gt;
+    &lt;input type="submit" value="S'identifier" /&gt;
+&lt;/form&gt;</code></pre>
+              Et côté <code>connect.php</code>, lire les variables via <code>$_POST['adr']</code> et <code>$_POST['mdp']</code> au lieu de <code>$_GET[...]</code>. Combinée à HTTPS, la méthode POST garantit que les identifiants ne sont ni visibles ni journalisés en clair.`,
+              criteria: 'Excellente : problème de l\'URL/historique/logs + correction par POST. Partielle : POST proposé sans justification claire.'
+            },
+            {
+              id: '4.3',
+              points: 8,
+              prompt: `<strong>Trois questions sur l'injection SQL :</strong>
+              <ol type="a">
+                <li>Donner le <strong>texte de la requête</strong> qui sera exécutée sur le serveur après la saisie de <code>' or 1=1 --</code>.</li>
+                <li>Expliquer <strong>en quoi cette requête présente des risques</strong> pour VDF et ses clients.</li>
+                <li>Proposer une <strong>solution</strong> pour se protéger contre cette faille.</li>
+              </ol>`,
+              type: 'text-long',
+              hint: `a) Substitue mentalement la chaîne saisie dans la requête PHP. Les <code>--</code> commentent tout ce qui suit.<br>
+                b) <code>1=1</code> est toujours vrai → toutes les lignes de <code>client</code> sont retournées. L'attaquant peut être considéré comme authentifié et accéder aux données de tous les clients.<br>
+                c) Solution privilégiée : <strong>requêtes préparées</strong> (PDO ou mysqli avec <code>prepare</code> et <code>?</code>).`,
+              keywords: [
+                ['select', 'where', 'courriel'],
+                ['1=1', '1 = 1'],
+                ['toutes', 'tous les clients', 'liste de tous', 'usurpation', 'usurper', 'donnees', 'fuite'],
+                ['confiance', 'image', 'reputation', 'rgpd', 'remboursement', 'financ'],
+                ['requete prepar', 'prepared', 'pdo', 'mysqli', 'parametr', 'paramètres'],
+                ['echappe', 'addslashes', 'apostrophe', 'framework', 'laravel', 'codeigniter', 'symfony']
+              ],
+              answer: `<strong>a) La requête exécutée :</strong>
+              <pre><code>select * from client
+where courriel = '' or 1=1 --' and motpasse = ''</code></pre>
+              Les <code>--</code> commentent la fin de la ligne. La requête réellement exécutée est donc :
+              <pre><code>select * from client where courriel = '' or 1=1</code></pre>
+              <strong>b) Risques :</strong>
+              <ul>
+                <li>La condition <code>1=1</code> étant toujours vraie, la requête retourne <strong>la liste de tous les clients</strong>.</li>
+                <li><strong>Pour les clients :</strong> un attaquant peut <em>usurper l'identité</em> de n'importe quel client, voler ses données personnelles (nom, adresse, mél…) et passer des commandes à sa place.</li>
+                <li><strong>Pour VDF :</strong> perte de confiance des clients, dégradation de l'image de marque, risque financier (remboursements des clients usurpés), violation du RGPD avec sanctions possibles (jusqu'à 4 % du CA mondial annuel).</li>
+              </ul>
+              <strong>c) Solutions de protection</strong> (au moins une) :
+              <ul>
+                <li><strong>Requêtes préparées (<em>prepared statements</em>)</strong> — la solution principale. Avec PDO en PHP :
+                <pre><code>$stmt = $pdo->prepare(
+    "SELECT * FROM client WHERE courriel = :adr AND motpasse = :mdp"
+);
+$stmt->execute([':adr' => $_POST['adr'], ':mdp' => $_POST['mdp']]);</code></pre>
+                Les paramètres sont traités comme des données, jamais comme du code SQL.</li>
+                <li>Utiliser une <strong>fonction d'échappement</strong> des apostrophes (<code>addslashes</code>, <code>mysqli_real_escape_string</code> en PHP) — moins robuste que les requêtes préparées.</li>
+                <li>Utiliser un <strong>framework</strong> (Laravel, CodeIgniter, Symfony, Django…) qui prend en charge la sécurité par défaut.</li>
+              </ul>
+              <em>Note :</em> une validation côté client (regex sur le format du mél) ne suffit pas — un attaquant peut forger directement une requête HTTP sans passer par le formulaire.`,
+              criteria: 'Excellente : a) requête correcte + b) usurpation/fuite + impact pour VDF + c) solution technique. Bonne : 1 élément partiellement traité. Partielle : 1-2 sous-questions seulement.'
+            },
+            {
+              id: '4.4',
+              points: 4,
+              prompt: `<strong>Proposer trois mesures techniques</strong> à mettre en place dans l'application pour renforcer l'authentification sur l'arrière-boutique <code>https://gestion.vinsdefrance.com</code>.`,
+              type: 'text-long',
+              hint: `Le back-office est utilisé par des employés pour des actions sensibles (gérer les vins, voir les commandes…). Pense à :<br>
+                ① la <em>force</em> du mot de passe (politique, regex, longueur, complexité…),<br>
+                ② un <em>second facteur</em> (SMS, app mobile, mail…),<br>
+                ③ un <em>frein</em> contre les attaques automatisées (CAPTCHA, blocage après tentatives…),<br>
+                ④ d'autres pistes : renouvellement périodique, restriction d'IP, journalisation…`,
+              keywords: [
+                ['politique', 'mot de passe', 'force', 'forts', 'longueur', 'complexite', 'regex'],
+                ['double', '2fa', 'mfa', 'deux facteurs', 'multi facteurs', 'second facteur', 'sms', 'totp', 'authenticator'],
+                ['captcha', 'force brute', 'tentative', 'blocage', 'verrouill', 'fail2ban'],
+                ['renouvel', 'expiration', 'rotation']
+              ],
+              answer: `<strong>Trois mesures parmi celles-ci :</strong>
+              <ol>
+                <li><strong>Politique de mots de passe forts</strong> : longueur minimale (≥ 12), complexité (majuscules, minuscules, chiffres, caractères spéciaux) imposée par expression régulière ou par une bibliothèque de vérification de force ; refus des mots de passe figurant dans des listes connues (HaveIBeenPwned).</li>
+                <li><strong>Authentification multi-facteurs (2FA / MFA)</strong> : code TOTP envoyé sur une application mobile (Google Authenticator, FreeOTP), clé matérielle (YubiKey), ou code à usage unique par SMS / mél. Une compromission du mot de passe ne suffit alors plus.</li>
+                <li><strong>CAPTCHA et verrouillage progressif</strong> après plusieurs tentatives échouées (par ex. 5 tentatives → blocage de 15 minutes), pour contrer les attaques par force brute ou par dictionnaire. Outils : <em>Fail2Ban</em>, reCAPTCHA…</li>
+                <li><strong>Renouvellement périodique</strong> des mots de passe (tous les 3 ou 6 mois) avec interdiction de réutiliser les N derniers.</li>
+              </ol>
+              <em>Autres mesures pertinentes :</em> restriction par filtrage IP (n'autoriser que les locaux de VDF / VPN d'entreprise), expiration courte des sessions, journalisation et alertes sur tentatives suspectes, certificats client (mutual TLS), HSTS pour forcer HTTPS.`,
+              criteria: 'Excellente : 3 mesures techniques distinctes et pertinentes. Bonne : 2 mesures. Partielle : 1 mesure.'
+            }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+// =====================================================================
+// MOTEUR DE RENDU & DE CORRECTION
+// =====================================================================
+
+function normalize(s) {
+  return (s || '').toString()
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function checkAnswer(userAnswer, keywordGroups) {
+  if (!userAnswer || userAnswer.trim().length < 3) {
+    return { ratio: 0, matched: [], missed: keywordGroups.map(g => g[0]) };
+  }
+  const norm = normalize(userAnswer);
+  const matched = [];
+  const missed = [];
+  keywordGroups.forEach(group => {
+    const found = group.find(kw => norm.includes(normalize(kw)));
+    if (found) matched.push(found);
+    else missed.push(group[0]);
+  });
+  return {
+    ratio: matched.length / keywordGroups.length,
+    matched,
+    missed
+  };
+}
+
+function gradeRatio(ratio) {
+  if (ratio === 0) return { level: 'fail', label: 'À retravailler' };
+  if (ratio >= 0.85) return { level: 'excellent', label: 'Excellente maîtrise' };
+  if (ratio >= 0.5) return { level: 'partial', label: 'Maîtrise partielle' };
+  return { level: 'fail', label: 'Non maîtrisé' };
+}
+
+const STORAGE_KEY = 'vdf_rev_v1';
+let state = {};
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) state = JSON.parse(saved);
+} catch(e) {}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function renderTOC() {
+  const toc = document.getElementById('toc-content');
+  let html = '';
+  examData.dossiers.forEach(d => {
+    html += `<div class="toc-dossier">
+      <div class="toc-dossier-title">Mission ${d.id}<span class="points">${d.points} pts</span></div>`;
+    d.missions.forEach(m => {
+      html += `<ul>`;
+      m.questions.forEach(q => {
+        const st = state[q.id];
+        const cls = st && st.level ? `done-${st.level}` : '';
+        html += `<li><a href="#q-${q.id}"><span class="toc-status ${cls}"></span>Question ${q.id}</a></li>`;
+      });
+      html += `</ul>`;
+    });
+    html += `</div>`;
+  });
+  toc.innerHTML = html;
+}
+
+function renderExam() {
+  const root = document.getElementById('exam-content');
+  let html = '';
+  examData.dossiers.forEach(d => {
+    html += `<section class="dossier" id="dossier-${d.id}">
+      <div class="dossier-header">
+        <h2><span class="num">Mission ${d.id}</span>${d.title}</h2>
+        <span class="dossier-points">${d.points} points</span>
+      </div>`;
+    d.missions.forEach(m => {
+      html += `<div class="mission" id="mission-${m.id}">
+        <div class="mission-context">${m.context}</div>`;
+      m.questions.forEach(q => {
+        html += renderQuestion(q);
+      });
+      html += `</div>`;
+    });
+    html += `</section>`;
+  });
+  root.innerHTML = html;
+  attachEventListeners();
+  restoreAnswers();
+}
+
+function renderQuestion(q) {
+  const inputClass = q.type === 'code' ? 'answer-input code'
+                    : q.type === 'text-long' ? 'answer-input long'
+                    : q.type === 'text' ? 'answer-input short'
+                    : 'answer-input';
+  const placeholder = q.type === 'code' ? '// Ta réponse en code…' : 'Ta réponse…';
+
+  return `<article class="question" id="q-${q.id}">
+    <div class="question-header">
+      <span class="question-id">Question ${q.id}</span>
+      <span style="font-size:.8rem;color:var(--ink-mute);">${q.points} pt${q.points>1?'s':''}</span>
+    </div>
+    <div class="question-prompt">${q.prompt}</div>
+    <div class="hint-row">
+      <button class="btn-hint" data-action="hint" data-q="${q.id}">Voir l'astuce</button>
+    </div>
+    <div class="hint-content" id="hint-${q.id}">${q.hint}</div>
+    <span class="answer-label">Ta réponse</span>
+    <textarea id="answer-${q.id}" class="${inputClass}" placeholder="${placeholder}"></textarea>
+    <div class="action-row">
+      <button class="btn btn-primary" data-action="check" data-q="${q.id}">Vérifier ma réponse</button>
+      <button class="btn btn-secondary" data-action="reveal" data-q="${q.id}">Voir la correction</button>
+      <button class="btn btn-secondary" data-action="clear" data-q="${q.id}">Effacer</button>
+    </div>
+    <div class="feedback" id="feedback-${q.id}"></div>
+  </article>`;
+}
+
+function attachEventListeners() {
+  document.querySelectorAll('[data-action]').forEach(btn => {
+    btn.addEventListener('click', handleAction);
+  });
+  document.querySelectorAll('.answer-input').forEach(inp => {
+    inp.addEventListener('input', e => {
+      const qid = e.target.id.replace('answer-', '');
+      if (!state[qid]) state[qid] = {};
+      state[qid].text = e.target.value;
+      saveState();
+    });
+  });
+}
+
+function restoreAnswers() {
+  Object.keys(state).forEach(qid => {
+    const inp = document.getElementById('answer-' + qid);
+    if (inp && state[qid].text) inp.value = state[qid].text;
+    if (state[qid].checked) {
+      const q = findQuestion(qid);
+      if (q) showFeedback(q, state[qid].text || '');
+    }
+  });
+  refreshScore();
+}
+
+function findQuestion(qid) {
+  for (const d of examData.dossiers)
+    for (const m of d.missions)
+      for (const q of m.questions)
+        if (q.id === qid) return q;
+  return null;
+}
+
+function handleAction(e) {
+  const btn = e.currentTarget;
+  const action = btn.dataset.action;
+  const qid = btn.dataset.q;
+  const q = findQuestion(qid);
+
+  if (action === 'hint') {
+    const hint = document.getElementById('hint-' + qid);
+    hint.classList.toggle('show');
+    btn.textContent = hint.classList.contains('show') ? 'Masquer l\'astuce' : 'Voir l\'astuce';
+  } else if (action === 'check') {
+    const txt = document.getElementById('answer-' + qid).value;
+    showFeedback(q, txt);
+    if (!state[qid]) state[qid] = {};
+    state[qid].text = txt;
+    state[qid].checked = true;
+    saveState();
+    refreshScore();
+  } else if (action === 'reveal') {
+    const txt = document.getElementById('answer-' + qid).value;
+    showFeedback(q, txt, true);
+    if (!state[qid]) state[qid] = {};
+    state[qid].revealed = true;
+    saveState();
+  } else if (action === 'clear') {
+    document.getElementById('answer-' + qid).value = '';
+    document.getElementById('feedback-' + qid).classList.remove('show');
+    delete state[qid];
+    saveState();
+    refreshScore();
+  }
+}
+
+function showFeedback(q, txt, revealOnly = false) {
+  const fb = document.getElementById('feedback-' + q.id);
+  let result;
+  let level, label;
+
+  if (revealOnly && (!txt || txt.trim().length < 3)) {
+    level = 'empty';
+    label = 'Correction sans évaluation';
+    result = { ratio: 0, matched: [], missed: q.keywords ? q.keywords.map(g => g[0]) : [] };
+  } else if (!txt || txt.trim().length < 3) {
+    level = 'empty';
+    label = 'Pas encore répondu';
+    result = { ratio: 0, matched: [], missed: q.keywords ? q.keywords.map(g => g[0]) : [] };
+  } else {
+    result = checkAnswer(txt, q.keywords || []);
+    const grade = gradeRatio(result.ratio);
+    level = grade.level;
+    label = grade.label;
+  }
+
+  if (!state[q.id]) state[q.id] = {};
+  state[q.id].level = level;
+  state[q.id].ratio = result.ratio;
+  saveState();
+
+  let kwHtml = '';
+  if (result.matched.length || result.missed.length) {
+    kwHtml = `<div class="feedback-section">
+      <h4>Concepts détectés dans ta réponse</h4>
+      <div>
+        ${result.matched.map(k => `<span class="matched-keyword">✓ ${k}</span>`).join('')}
+        ${result.missed.map(k => `<span class="missed-keyword">✗ ${k}</span>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  fb.className = 'feedback show ' + level;
+  fb.innerHTML = `
+    <div class="feedback-header">
+      <span class="feedback-status">${label}</span>
+      <span class="feedback-score">${Math.round(result.ratio * 100)}% des concepts-clés</span>
+    </div>
+    ${kwHtml}
+    <div class="feedback-section">
+      <h4>Réponse attendue</h4>
+      <div>${q.answer}</div>
+    </div>
+    ${q.criteria ? `<div class="feedback-section">
+      <h4>Barème indicatif</h4>
+      <p>${q.criteria}</p>
+    </div>` : ''}
+  `;
+
+  refreshTOC();
+}
+
+function refreshScore() {
+  let answered = 0;
+  let totalEarned = 0;
+  examData.dossiers.forEach(d => d.missions.forEach(m => m.questions.forEach(q => {
+    const st = state[q.id];
+    if (st && st.checked) {
+      answered++;
+      totalEarned += q.points * (st.ratio || 0);
+    }
+  })));
+  document.getElementById('answered').textContent = answered;
+  document.getElementById('score').textContent = Math.round(totalEarned * 10) / 10;
+}
+
+function refreshTOC() {
+  document.querySelectorAll('.toc-status').forEach(el => {
+    el.className = 'toc-status';
+  });
+  Object.keys(state).forEach(qid => {
+    const st = state[qid];
+    if (!st || !st.level) return;
+    const link = document.querySelector(`.toc a[href="#q-${qid}"] .toc-status`);
+    if (link) link.classList.add('done-' + st.level);
+  });
+}
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  if (confirm('Effacer toutes tes réponses et recommencer ?')) {
+    state = {};
+    saveState();
+    location.reload();
+  }
+});
+
+renderTOC();
+renderExam();
+refreshTOC();
+refreshScore();
+
+</script>
+</body>
+</html>
